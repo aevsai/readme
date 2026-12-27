@@ -24,6 +24,8 @@ const catalogUrl = 'https://photo-catalog.lutin-account.workers.dev/catalog.json
 )}
 
 <script>
+	import { photoRows } from '../photoRows';
+
 	type CatalogPhoto = {
 		url: string;
 		previewUrl?: string;
@@ -144,16 +146,36 @@ const catalogUrl = 'https://photo-catalog.lutin-account.workers.dev/catalog.json
 
 			count.textContent = `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'}`;
 			status.hidden = true;
-			let shown = 0;
+			const wide = matchMedia('(min-width: 768px)');
+			const prints: HTMLAnchorElement[] = [];
+			const hangPhotos = () => {
+				const columns = wide.matches ? 4 : 2;
+				grid.style.setProperty('--columns', String(columns));
+				let index = 0;
+				const lines = photoRows(prints.length, columns).map((size) => {
+					const line = document.createElement('div');
+					line.className = 'photo-line';
+					for (let i = 0; i < size; i++) {
+						const print = prints[index++];
+						// Match each clip to the quadratic curve in photo-string.svg.
+						const x = 0.5 + (i - (size - 1) / 2) / columns;
+						print.style.setProperty('--drop', String(4 * x * (1 - x)));
+						line.append(print);
+					}
+					return line;
+				});
+				grid.replaceChildren(...lines);
+			};
 
 			const renderNext = () => {
-				const next = photos.slice(shown, shown + PAGE_SIZE);
-				grid.append(...next.map((photo) => makePhoto(photo, openPhoto)));
-				shown += next.length;
-				more.hidden = shown >= photos.length;
+				const next = photos.slice(prints.length, prints.length + PAGE_SIZE);
+				prints.push(...next.map((photo) => makePhoto(photo, openPhoto)));
+				hangPhotos();
+				more.hidden = prints.length >= photos.length;
 			};
 
 			renderNext();
+			wide.addEventListener('change', hangPhotos);
 			grid.removeAttribute('aria-busy');
 			more.addEventListener('click', renderNext);
 		} catch (error) {
@@ -187,27 +209,66 @@ const catalogUrl = 'https://photo-catalog.lutin-account.workers.dev/catalog.json
 		color: var(--ink-soft);
 	}
 	.catalog-grid {
+		--gap: clamp(0.8rem, 2vw, 2rem);
+		--sag: clamp(0.75rem, 1.8vw, 1.75rem);
+		--line-width: 90%;
+		width: var(--line-width);
+		margin-inline: calc((100% - var(--line-width)) / 2);
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.6rem 1.25rem;
-		padding: 0.35rem 0.2rem 0.8rem;
+		gap: 1.5rem;
+		padding: 1rem 0 0.8rem;
 	}
 	.catalog-grid:empty {
 		display: none;
 	}
+	:global(.photo-line) {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		gap: var(--gap);
+	}
+	:global(.photo-line::before) {
+		content: '';
+		position: absolute;
+		top: -0.2rem;
+		width: 100vw;
+		height: var(--sag);
+		background: url('/photo-string.svg') center / 100% 100% no-repeat;
+		pointer-events: none;
+	}
 	:global(.catalog-photo) {
 		display: block;
+		width: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+		min-width: 0;
+		margin-top: calc(var(--drop) * var(--sag) + 0.3rem);
+		transform-origin: top center;
 		padding: 0.55rem 0.55rem 2.15rem;
 		color: #1a1a1a;
 		text-decoration: none;
 		transform: rotate(-1.4deg);
 	}
+	:global(.catalog-photo::before) {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: -0.85rem;
+		width: 0.45rem;
+		height: 1.4rem;
+		border-radius: 1px;
+		background: #c7a57b;
+		box-shadow: 0 1px 2px #0003;
+		transform: translateX(-50%) rotate(5deg);
+	}
 	:global(.catalog-photo:nth-child(even)) {
 		transform: rotate(1.2deg);
 	}
+	:global(.catalog-photo:nth-child(even)::before) {
+		transform: translateX(-50%) rotate(-6deg);
+	}
 	:global(.catalog-photo:hover),
 	:global(.catalog-photo:nth-child(even):hover) {
-		transform: rotate(0deg) translateY(-2px);
+		transform: rotate(0deg);
 	}
 	:global(.catalog-photo img) {
 		width: 100%;
@@ -258,6 +319,7 @@ const catalogUrl = 'https://photo-catalog.lutin-account.workers.dev/catalog.json
 		width: min(92vw, 72rem);
 		max-width: none;
 		max-height: 92vh;
+		overscroll-behavior: contain;
 		margin: auto;
 		padding: 2.75rem 1rem 1rem;
 		border: 1px solid var(--ink-faint);
@@ -271,8 +333,10 @@ const catalogUrl = 'https://photo-catalog.lutin-account.workers.dev/catalog.json
 	}
 	.dialog-close {
 		position: absolute;
-		top: 0.45rem;
-		right: 0.75rem;
+		top: 0;
+		right: 0;
+		width: 2.75rem;
+		height: 2.75rem;
 		padding: 0;
 		border: 0;
 		font: inherit;
@@ -306,22 +370,10 @@ const catalogUrl = 'https://photo-catalog.lutin-account.workers.dev/catalog.json
 	}
 	@media (min-width: 768px) {
 		.catalog-grid {
-			display: flex;
-			flex-wrap: wrap;
-			width: calc(100vw - 3rem);
-			margin-inline: calc(50% - 50vw + 1.5rem);
-		}
-		:global(.catalog-photo) {
-			flex: 0 0 calc(25% - 0.9375rem);
-		}
-		:global(.catalog-photo:nth-child(7n + 5)) {
-			margin-inline-start: calc(12.5% + 0.15625rem);
+			--line-width: clamp(42rem, 76vw, 72rem);
 		}
 	}
 	@media (max-width: 420px) {
-		.catalog-grid {
-			gap: 1.1rem 0.8rem;
-		}
 		:global(.catalog-photo) {
 			padding: 0.4rem 0.4rem 1.85rem;
 		}

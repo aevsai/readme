@@ -28,7 +28,7 @@ const today = new Date();
 	.meta {
 		margin: 0;
 		display: flex;
-		gap: 0.6rem;
+		gap: clamp(0.25rem, 5vw - 0.75rem, 0.6rem);
 		align-items: baseline;
 	}
 	.meta a { color: inherit; }
