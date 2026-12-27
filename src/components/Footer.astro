@@ -3,7 +3,6 @@ const today = new Date();
 ---
 
 <footer>
-	<div class="rule"></div>
 	<p class="meta">
 		<span>&copy; {today.getFullYear()} Artem Evsikov</span>
 		<span class="sep" aria-hidden="true">·</span>
@@ -15,19 +14,23 @@ const today = new Date();
 
 <style>
 	footer {
-		max-width: var(--measure);
-		margin: 5rem auto 0;
-		padding: 0 1.5rem 3rem;
 		font-size: 0.9rem;
 		color: var(--ink-soft);
 	}
-	.rule {
-		border-top: 1px dashed var(--ink-faint);
-		margin-bottom: 1.25rem;
+	footer::after {
+		content: '';
+		display: block;
+		width: 100%;
+		aspect-ratio: 24 / 5;
+		min-height: 7rem;
+		background: var(--ink);
+		mask: url('/cyprus-sketch.webp') center bottom / cover no-repeat;
 	}
 	.meta {
-		margin: 0;
+		margin: 0 1rem 2rem;
 		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
 		gap: clamp(0.25rem, 5vw - 0.75rem, 0.6rem);
 		align-items: baseline;
 	}
@@ -44,8 +47,5 @@ const today = new Date();
 	.manage-cookies:hover {
 		text-decoration: underline;
 		text-underline-offset: 3px;
-	}
-	@media (max-width: 640px) {
-		footer { margin-top: 3rem; padding: 0 1.25rem 2.5rem; }
 	}
 </style>

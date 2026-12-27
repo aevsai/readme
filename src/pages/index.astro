@@ -8,6 +8,7 @@ import Header from "../components/Header.astro";
 import PhotoCatalog from "../components/PhotoCatalog.astro";
 import { CONTACT, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import portrait from "../assets/portrait.jpg";
+import beepkyIcon from "../assets/beepky.png";
 import bloodgptIcon from "../assets/bloodgpt.png";
 import codefactsIcon from "../assets/codefacts.png";
 import lutinIcon from "../assets/lutin.png";
@@ -20,31 +21,36 @@ const more = rest.slice(0, 4);
 
 const sections = [
     {
-        title: "Work",
+        title: "Day job",
         items: [
             {
                 name: "bloodgpt.com",
-                role: "day job",
                 href: "https://bloodgpt.com",
                 blurb: "Helping people understand their lab results and be more proactive about their health.",
                 icon: bloodgptIcon,
+                bareIcon: false,
             },
+        ],
+    },
+    {
+        title: "Side projects",
+        items: [
             {
                 name: "lutin.app",
-                role: "side project",
                 href: "https://lutin.app",
                 blurb: "A small, always-here assistant that writes docs and notes for you — instead of burning tokens on repeated chat messages.",
                 icon: lutinIcon,
                 bareIcon: true,
             },
-        ],
-    },
-    {
-        title: "Fun stuff",
-        items: [
+            {
+                name: "beepky.app",
+                href: "https://beepky.app/",
+                blurb: "An open-source Markdown and CSV editor that lets you browse a folder of local notes like a book.",
+                icon: beepkyIcon,
+                bareIcon: true,
+            },
             {
                 name: "CodeFacts",
-                role: "experiment",
                 href: "https://codefacts.aevsai.me/",
                 blurb: "Explore what your code knows by turning repository context into a focused stack of cards.",
                 icon: codefactsIcon,
@@ -136,14 +142,7 @@ const sections = [
                                         />
                                     </span>
                                     <span class="row-content">
-                                        <span class="row-top">
-                                            <span class="row-title">
-                                                {item.name}
-                                            </span>
-                                            <span class="row-tag">
-                                                {item.role}
-                                            </span>
-                                        </span>
+                                        <span class="row-title">{item.name}</span>
                                         <span class="row-excerpt">
                                             {item.blurb}
                                         </span>
@@ -408,7 +407,7 @@ const sections = [
     .stickers-row {
         display: flex;
         justify-content: center;
-        gap: 2.5rem;
+        gap: clamp(1rem, (100% - 15rem) / 2, 2.5rem);
         margin-top: 2rem;
     }
     .stickers-row .sticker:first-child {
@@ -446,12 +445,6 @@ const sections = [
         .stickers-row {
             display: none;
         }
-    }
-    .row-tag {
-        font-size: 0.8rem;
-        color: var(--ink-soft);
-        font-style: italic;
-        white-space: nowrap;
     }
 
     .featured {
